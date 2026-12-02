@@ -188,6 +188,25 @@
     }
 
     /* -----------------------------------
+       PROJECT CONTENT HYPERLINKS
+       ----------------------------------- */
+
+    .project-content a,
+    .project-description a {
+      color: #bbb;
+      text-decoration: underline;
+      text-underline-offset: 4px;
+      text-decoration-thickness: 1px;
+      overflow-wrap: anywhere;
+      transition: color 0.3s ease;
+    }
+
+    .project-content a:hover,
+    .project-description a:hover {
+      color: white;
+    }
+
+    /* -----------------------------------
        PROJECT FOOTER
        ----------------------------------- */
 
@@ -262,6 +281,11 @@
       html {
         scroll-behavior: auto;
       }
+
+      .project-content a,
+      .project-description a {
+        transition: none;
+      }
     }
 
   </style>
@@ -327,11 +351,20 @@
       <h2>ABOUT THE PROJECT</h2>
 
       <p>
-        Studies using old print media such as Popular Science and Popular Mechanics magazine imagery.
-        
-        Published in Thunder Perfect Mind Issue 1. (2026)
+        Studies using old print media such as Popular Science
+        and Popular Mechanics magazine imagery.
+      </p>
 
-        https://thunderperfectmind.org/
+      <p>
+        Published in Thunder Perfect Mind Issue 1. (2026)
+      </p>
+
+      <p>
+        <a href="https://thunderperfectmind.org/"
+           target="_blank"
+           rel="noopener noreferrer">
+          https://thunderperfectmind.org/
+        </a>
       </p>
 
     </section>
