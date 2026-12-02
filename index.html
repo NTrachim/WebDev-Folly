@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -7,17 +8,14 @@
 
   <style>
 
-    /* -----------------------------------
-       GLOBAL SETTINGS
-       ----------------------------------- */
+    /* GLOBAL SETTINGS */
+
     :root {
       --image-overlap: -80px;
       --image-fade: 15%;
       --side-fade: 4%;
-
       --rise-bottom-fade: 15%;
       --reflection-2-top-fade: 20%;
-
       --final-bottom-fade: 25%;
     }
 
@@ -28,22 +26,21 @@
       background-color: black;
     }
 
-    /* -----------------------------------
-       HERO IMAGE
-       ----------------------------------- */
+    /* HERO IMAGE */
+
     .image-wrapper {
       margin: 20px;
       height: calc(100vh - 40px);
-      background: url("./assets/images/background_image.JPG") no-repeat center center;
+      background: url("./assets/images/background_image.JPG")
+        no-repeat center center;
       background-size: cover;
       position: relative;
       border-radius: 8px;
       overflow: hidden;
     }
 
-    /* -----------------------------------
-       DESKTOP / LANDSCAPE LAYOUT
-       ----------------------------------- */
+    /* DESKTOP / LANDSCAPE NAVIGATION */
+
     .bottom-bar {
       position: absolute;
       bottom: 20px;
@@ -76,9 +73,8 @@
       display: none;
     }
 
-    /* -----------------------------------
-       PROJECTS SECTION
-       ----------------------------------- */
+    /* FOLLY DEFINITION AND IMAGE SECTION */
+
     #projects {
       min-height: 25vh;
       background: black;
@@ -92,18 +88,14 @@
       isolation: isolate;
     }
 
-    /* -----------------------------------
-       FOLLY DEFINITION — FOREGROUND
-       ----------------------------------- */
     .folly-definition {
       position: relative;
       z-index: 2;
       white-space: pre-line;
     }
 
-    /* -----------------------------------
-       IMAGE SEQUENCE
-       ----------------------------------- */
+    /* IMAGE SEQUENCE */
+
     .image-sequence {
       position: relative;
       z-index: 1;
@@ -113,9 +105,6 @@
       gap: 0;
     }
 
-    /* -----------------------------------
-       SHARED IMAGE LAYOUT
-       ----------------------------------- */
     .project-image {
       display: block;
       width: 100%;
@@ -126,11 +115,8 @@
       border-radius: 8px;
     }
 
-    /* -----------------------------------
-       RISE IMAGE
-       ORIGINAL BRIGHTNESS
-       SOFT BOTTOM EDGE ONLY
-       ----------------------------------- */
+    /* RISE — BOTTOM FADE ONLY */
+
     .rise-image {
       opacity: 1;
       filter: none;
@@ -152,12 +138,9 @@
         );
     }
 
-    /* -----------------------------------
-       REFLECTION IMAGES
-       SOFT TOP, BOTTOM, LEFT & RIGHT EDGES
-       ----------------------------------- */
-    .reflection-image {
+    /* REFLECTION IMAGES */
 
+    .reflection-image {
       --top-fade: var(--image-fade);
       --bottom-fade: var(--image-fade);
 
@@ -198,44 +181,25 @@
       mask-composite: intersect;
     }
 
-    /* -----------------------------------
-       REFLECTION 2
-       SOFTER TRANSITION FROM RISE
-       ----------------------------------- */
     .reflection-2 {
       --top-fade: var(--reflection-2-top-fade);
     }
 
-    /* -----------------------------------
-       FINAL IMAGE
-       EXTENDED FADE BACK TO BLACK
-       ----------------------------------- */
     .reflection-image:last-child {
       --bottom-fade: var(--final-bottom-fade);
     }
 
-    /* -----------------------------------
-       FINAL BLACK SPACE
-       ----------------------------------- */
     .page-end {
       height: 10vh;
       background-color: black;
     }
 
-    /* -----------------------------------
-       MOBILE SCALING
-       ----------------------------------- */
+    /* MOBILE SCALING */
+
     @media (max-width: 768px) {
 
       :root {
         --image-overlap: -40px;
-        --image-fade: 15%;
-        --side-fade: 4%;
-
-        --rise-bottom-fade: 15%;
-        --reflection-2-top-fade: 20%;
-
-        --final-bottom-fade: 25%;
       }
 
       .name,
@@ -264,9 +228,8 @@
       }
     }
 
-    /* -----------------------------------
-       MOBILE PORTRAIT — STACK LAYOUT
-       ----------------------------------- */
+    /* MOBILE PORTRAIT NAVIGATION */
+
     @media (max-width: 768px) and (orientation: portrait) {
 
       .bottom-bar {
@@ -307,35 +270,30 @@
 <body>
 
   <!-- HERO IMAGE -->
+
   <div class="image-wrapper">
     <div class="bottom-bar">
 
-      <!-- NAME -->
       <div class="name">NATHAN TRACHIMOWICZ</div>
 
-      <!-- DESKTOP PROJECTS -->
-      <a class="projects-link center-area" href="#projects">
-        PROJECTS
-      </a>
+      <a class="projects-link center-area"
+         href="./projects.html">PROJECTS</a>
 
-      <!-- DESKTOP CONTACT -->
-      <a class="contact-link desktop" href="mailto:ntrachim@gmail.com">
-        CONTACT
-      </a>
+      <a class="contact-link desktop"
+         href="mailto:ntrachim@gmail.com">CONTACT</a>
 
-      <!-- MOBILE PORTRAIT NAVIGATION -->
       <div class="mobile-row">
-        <a href="#projects">PROJECTS</a>
+        <a href="./projects.html">PROJECTS</a>
         <a href="mailto:ntrachim@gmail.com">CONTACT</a>
       </div>
 
     </div>
   </div>
 
-  <!-- PROJECTS SECTION -->
+  <!-- FOLLY DEFINITION -->
+
   <div id="projects">
 
-    <!-- FOLLY DEFINITION — FOREGROUND -->
     <div class="folly-definition">
 folly /fŏl′ē/
 noun
@@ -346,22 +304,20 @@ An act or instance of foolishness.
 A costly undertaking having an absurd or ruinous outcome.
     </div>
 
-    <!-- CONTINUOUS IMAGE SEQUENCE -->
+    <!-- IMAGE SEQUENCE -->
+
     <div class="image-sequence">
 
-      <!-- RISE — SOFT BOTTOM GRADIENT -->
       <img
         src="./assets/images/rise_gradient.jpg"
         class="project-image rise-image"
         alt="Rise Gradient">
 
-      <!-- REFLECTION 2 — SOFTER TOP GRADIENT -->
       <img
         src="./assets/images/reflection_2.jpg"
         class="project-image reflection-image reflection-2"
         alt="Reflection 2">
 
-      <!-- REFLECTION 1 -->
       <img
         src="./assets/images/reflection_1.jpg"
         class="project-image reflection-image"
@@ -371,7 +327,6 @@ A costly undertaking having an absurd or ruinous outcome.
 
   </div>
 
-  <!-- FINAL FADE INTO BLACK -->
   <div class="page-end"></div>
 
 </body>
