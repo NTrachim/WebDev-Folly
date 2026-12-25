@@ -71,15 +71,11 @@
       opacity: 0.6;
     }
 
-    /* ORANGE PROJECTS ANIMATION */
+    /* SHARED LIGHT TRAIL ANIMATION */
 
     .trail-link {
       isolation: isolate;
       mix-blend-mode: screen;
-    }
-
-    .nav-projects.trail-link {
-      position: relative;
     }
 
     .trail-label {
@@ -119,6 +115,12 @@
       opacity: 0.9;
     }
 
+    /* ORANGE PROJECTS ANIMATION */
+
+    .nav-projects.trail-link {
+      position: relative;
+    }
+
     .navigation .nav-projects.is-playing {
       opacity: 1;
     }
@@ -128,15 +130,36 @@
       bottom: auto;
     }
 
-    /* GALLERY CONTAINER */
+    /* MONOCHROME NAME ANIMATION */
+
+    .name-trail {
+      position: relative;
+    }
+
+    .name-trail .trail-art {
+      left: 0;
+      transform: none;
+      width: min(380px, 82vw);
+      height: 190px;
+      top: -16px;
+      bottom: auto;
+    }
+
+    .navigation .name-trail.is-playing {
+      opacity: 1;
+    }
+
+    .name-trail.is-playing .trail-art {
+      opacity: 0.85;
+    }
+
+    /* GALLERY */
 
     .gallery {
       max-width: 1800px;
       margin: 0 auto;
       padding: 8vh var(--page-margin) 12vh;
     }
-
-    /* SHARED PROJECT LAYOUT */
 
     .project {
       display: flex;
@@ -224,8 +247,6 @@
       letter-spacing: 3px;
     }
 
-    /* SUBTLE IMAGE HOVER EFFECT */
-
     .project:hover .project-visual img {
       transform: scale(1.025);
     }
@@ -258,14 +279,14 @@
       margin: 0;
     }
 
-    /* PROJECT 01 — LARGE LEFT-ALIGNED IMAGE */
+    /* PROJECT 01 */
 
     .project-01 .project-visual {
       width: 68%;
       aspect-ratio: 3 / 2;
     }
 
-    /* PROJECT 02 — RIGHT-ALIGNED IMAGE */
+    /* PROJECT 02 */
 
     .project-02 {
       flex-direction: row-reverse;
@@ -285,7 +306,7 @@
       margin-left: auto;
     }
 
-    /* PROJECT 03 — SMALLER INSET IMAGE */
+    /* PROJECT 03 */
 
     .project-03 {
       margin-left: 10%;
@@ -407,7 +428,7 @@
       }
     }
 
-    /* REDUCED MOTION ACCESSIBILITY */
+    /* REDUCED MOTION */
 
     @media (prefers-reduced-motion: reduce) {
 
@@ -435,11 +456,24 @@
 
   <nav class="navigation">
 
-    <a class="nav-name" href="./index.html">
-      NATHAN TRACHIMOWICZ
+    <!-- MONOCHROME NAME -->
+
+    <a class="nav-name trail-link name-trail"
+       data-trail="monochrome"
+       href="./index.html">
+
+      <img class="trail-art" alt="" aria-hidden="true">
+
+      <span class="trail-label">
+        NATHAN TRACHIMOWICZ
+      </span>
+
     </a>
 
+    <!-- ORANGE PROJECTS -->
+
     <a class="nav-projects trail-link"
+       data-trail="orange"
        href="./projects.html"
        aria-current="page">
 
@@ -574,13 +608,11 @@
 
   </footer>
 
-  <!-- PROJECTS ANIMATION CONTROL -->
+  <!-- LIGHT TRAIL ANIMATION CONTROL -->
 
   <script>
 
     (() => {
-
-      const links = document.querySelectorAll(".trail-link");
 
       const reduced = matchMedia(
         "(prefers-reduced-motion: reduce)"
@@ -590,11 +622,27 @@
         "(hover: none), (pointer: coarse)"
       );
 
-      let gif = null;
+      const sources = {
+        orange: "./assets/images/light-trails.gif",
+        monochrome: "./assets/images/light-trails-02-05-combined.gif"
+      };
 
-      if (!reduced.matches) {
+      const blobs = new Map();
+      const pending = new Map();
 
-        fetch("./assets/images/light-trails.gif")
+      function loadTrail(key) {
+
+        if (reduced.matches) return Promise.resolve(null);
+
+        if (blobs.has(key)) {
+          return Promise.resolve(blobs.get(key));
+        }
+
+        if (pending.has(key)) {
+          return pending.get(key);
+        }
+
+        const request = fetch(sources[key])
 
           .then(response => {
 
@@ -607,50 +655,63 @@
           })
 
           .then(blob => {
-            gif = blob;
+
+            blobs.set(key, blob);
+            return blob;
+
           })
 
-          .catch(() => {});
+          .catch(() => null)
+
+          .finally(() => pending.delete(key));
+
+        pending.set(key, request);
+
+        return request;
 
       }
 
-      links.forEach(link => {
+      /* PRELOAD BOTH ANIMATIONS */
+
+      if (!reduced.matches) {
+        loadTrail("orange");
+        loadTrail("monochrome");
+      }
+
+      document.querySelectorAll(".trail-link").forEach(link => {
 
         const art = link.querySelector(".trail-art");
+        const key = link.dataset.trail;
+        const isNameButton = link.tagName === "BUTTON";
 
         let url = null;
-        let cleanup = null;
+        let cleanup;
+        let autoStop;
+        let generation = 0;
         let navigating = false;
-
-        function play() {
-
-          if (reduced.matches || !gif) return false;
-
-          clearTimeout(cleanup);
-
-          if (url) URL.revokeObjectURL(url);
-
-          url = URL.createObjectURL(gif);
-
-          art.src = url;
-
-          link.classList.add("is-playing");
-
-          return true;
-
-        }
+        let manual = false;
 
         function stop() {
 
+          generation++;
+          manual = false;
+
+          clearTimeout(autoStop);
+          clearTimeout(cleanup);
+
           link.classList.remove("is-playing");
 
-          clearTimeout(cleanup);
+          if (isNameButton) {
+            link.setAttribute("aria-pressed", "false");
+          }
 
           cleanup = setTimeout(() => {
 
             art.removeAttribute("src");
 
-            if (url) URL.revokeObjectURL(url);
+            if (url) {
+              URL.revokeObjectURL(url);
+            }
 
             url = null;
 
@@ -658,29 +719,87 @@
 
         }
 
-        /* Desktop hover */
+        function start(blob, duration = 0) {
+
+          if (!blob || reduced.matches) return false;
+
+          clearTimeout(cleanup);
+          clearTimeout(autoStop);
+
+          if (url) {
+            URL.revokeObjectURL(url);
+          }
+
+          url = URL.createObjectURL(blob);
+
+          art.src = url;
+
+          link.classList.add("is-playing");
+
+          if (duration) {
+            autoStop = setTimeout(stop, duration);
+          }
+
+          return true;
+
+        }
+
+        function play(duration = 0) {
+
+          const id = ++generation;
+
+          if (blobs.has(key)) {
+
+            start(blobs.get(key), duration);
+
+          } else {
+
+            loadTrail(key).then(blob => {
+
+              if (id !== generation) return;
+
+              if (!start(blob, duration)) {
+                stop();
+              }
+
+            });
+
+          }
+
+        }
+
+        /* DESKTOP HOVER */
 
         link.addEventListener("pointerenter", event => {
 
-          if (event.pointerType === "mouse" && !touch.matches) {
+          if (
+            event.pointerType === "mouse" &&
+            !touch.matches &&
+            !manual
+          ) {
             play();
           }
 
         });
 
-        link.addEventListener("pointerleave", () => {
+        link.addEventListener("pointerleave", event => {
 
-          if (!navigating && !link.matches(":focus-visible")) {
+          if (
+            event.pointerType === "mouse" &&
+            !navigating &&
+            !manual &&
+            !link.matches(":focus-visible")
+          ) {
             stop();
           }
 
         });
 
-        /* Keyboard accessibility */
+        /* KEYBOARD FOCUS */
 
         link.addEventListener("focus", () => {
 
-          if (link.matches(":focus-visible")) {
+          if (link.matches(":focus-visible") && !manual) {
             play();
           }
 
@@ -688,31 +807,59 @@
 
         link.addEventListener("blur", () => {
 
-          if (!navigating && !link.matches(":hover")) {
+          if (
+            !navigating &&
+            !manual &&
+            !link.matches(":hover")
+          ) {
             stop();
           }
 
         });
 
+        /* CLICK BEHAVIOR */
+
         link.addEventListener("click", event => {
 
+          if (isNameButton) {
+
+            if (manual) {
+
+              stop();
+
+            } else if (!reduced.matches) {
+
+              manual = true;
+              link.setAttribute("aria-pressed", "true");
+              play(8040);
+
+            }
+
+            return;
+
+          }
+
           if (
+            key !== "orange" ||
+            link.hasAttribute("aria-current") ||
             !touch.matches ||
             event.detail === 0 ||
             event.button !== 0 ||
             event.metaKey ||
             event.ctrlKey ||
             event.shiftKey ||
-            event.altKey ||
-            link.hasAttribute("aria-current")
+            event.altKey
           ) return;
 
           if (navigating) {
+
             event.preventDefault();
+
             return;
+
           }
 
-          if (!play()) return;
+          if (!start(blobs.get(key))) return;
 
           event.preventDefault();
 
@@ -723,6 +870,14 @@
             location.href = link.href;
 
           }, 1560);
+
+        });
+
+        reduced.addEventListener("change", event => {
+
+          if (event.matches) {
+            stop();
+          }
 
         });
 
