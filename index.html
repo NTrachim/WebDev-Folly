@@ -72,6 +72,78 @@
       display: none;
     }
 
+    /* SHARED LIGHT TRAIL EFFECT */
+
+    .trail-link {
+      isolation: isolate;
+      mix-blend-mode: screen;
+    }
+
+    .trail-label {
+      position: relative;
+      z-index: 1;
+    }
+
+    .trail-art {
+      position: absolute;
+      z-index: 0;
+      width: min(260px, 54vw);
+      height: 145px;
+      left: 50%;
+      bottom: -16px;
+      transform: translateX(-50%);
+      object-fit: cover;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.25s ease;
+
+      -webkit-mask-image:
+        radial-gradient(
+          ellipse,
+          black 30%,
+          transparent 73%
+        );
+
+      mask-image:
+        radial-gradient(
+          ellipse,
+          black 30%,
+          transparent 73%
+        );
+    }
+
+    .trail-link.is-playing .trail-art {
+      opacity: 0.9;
+    }
+
+    /* MONOCHROME NAME ANIMATION */
+
+    .name-trail {
+      position: relative;
+      background: transparent;
+      border: 0;
+      padding: 0;
+      text-align: left;
+      cursor: pointer;
+      line-height: normal;
+    }
+
+    .name-trail .trail-art {
+      left: 0;
+      transform: none;
+      width: min(380px, 82vw);
+      height: 190px;
+      bottom: -16px;
+    }
+
+    .name-trail.is-playing .trail-art {
+      opacity: 0.85;
+    }
+
+    .mobile-row .trail-link {
+      position: relative;
+    }
+
     /* FOLLY DEFINITION */
 
     #projects {
@@ -114,7 +186,7 @@
       border-radius: 8px;
     }
 
-    /* RISE — BOTTOM FADE ONLY */
+    /* RISE IMAGE */
 
     .rise-image {
       opacity: 1;
@@ -191,111 +263,6 @@
     .page-end {
       height: 10vh;
       background-color: black;
-    }
-
-    /* ORANGE PROJECTS ANIMATION */
-
-    .trail-link {
-      isolation: isolate;
-      mix-blend-mode: screen;
-    }
-
-    .trail-label {
-      position: relative;
-      z-index: 1;
-    }
-
-    .trail-art {
-      position: absolute;
-      z-index: 0;
-      width: min(260px, 54vw);
-      height: 145px;
-      left: 50%;
-      bottom: -16px;
-      transform: translateX(-50%);
-      object-fit: cover;
-      pointer-events: none;
-      opacity: 0;
-      transition: opacity 0.25s ease;
-
-      -webkit-mask-image:
-        radial-gradient(
-          ellipse,
-          black 30%,
-          transparent 73%
-        );
-
-      mask-image:
-        radial-gradient(
-          ellipse,
-          black 30%,
-          transparent 73%
-        );
-    }
-
-    .trail-link.is-playing .trail-art {
-      opacity: 0.9;
-    }
-
-    .mobile-row .trail-link {
-      position: relative;
-    }
-
-    /* FULL-SCREEN MONOCHROME LIGHT TRAIL FINALE */
-
-    .light-finale {
-      position: relative;
-      min-height: 100vh;
-      min-height: 100svh;
-      display: grid;
-      place-items: center;
-      background: black;
-      overflow: hidden;
-    }
-
-    .finale-art {
-      display: block;
-      width: 100%;
-      height: 100vh;
-      height: 100svh;
-      object-fit: contain;
-      opacity: 0;
-      transition: opacity 1.2s ease;
-
-      -webkit-mask-image:
-        linear-gradient(
-          to bottom,
-          transparent,
-          black 7%,
-          black 93%,
-          transparent
-        );
-
-      mask-image:
-        linear-gradient(
-          to bottom,
-          transparent,
-          black 7%,
-          black 93%,
-          transparent
-        );
-    }
-
-    .finale-art.is-visible {
-      opacity: 1;
-    }
-
-    .finale-toggle {
-      position: absolute;
-      right: 20px;
-      bottom: 20px;
-      padding: 8px 12px;
-      border: 1px solid #555;
-      border-radius: 4px;
-      background: black;
-      color: #ccc;
-      font: 0.85rem "Franklin Gothic Demi Cond", Arial, sans-serif;
-      cursor: pointer;
     }
 
     /* MOBILE SCALING */
@@ -377,8 +344,7 @@
 
     @media (prefers-reduced-motion: reduce) {
 
-      .trail-art,
-      .finale-art {
+      .trail-art {
         transition: none;
       }
     }
@@ -394,11 +360,27 @@
 
     <div class="bottom-bar">
 
-      <div class="name">NATHAN TRACHIMOWICZ</div>
+      <!-- NAME WITH MONOCHROME ANIMATION -->
+
+      <button
+        class="name trail-link name-trail"
+        data-trail="monochrome"
+        type="button"
+        aria-pressed="false"
+        aria-label="Nathan Trachimowicz — play or stop light trails">
+
+        <img class="trail-art" alt="" aria-hidden="true">
+
+        <span class="trail-label">
+          NATHAN TRACHIMOWICZ
+        </span>
+
+      </button>
 
       <!-- DESKTOP PROJECTS -->
 
       <a class="projects-link center-area trail-link"
+         data-trail="orange"
          href="./projects.html">
 
         <img class="trail-art" alt="" aria-hidden="true">
@@ -416,7 +398,9 @@
 
       <div class="mobile-row">
 
-        <a class="trail-link" href="./projects.html">
+        <a class="trail-link"
+           data-trail="orange"
+           href="./projects.html">
 
           <img class="trail-art" alt="" aria-hidden="true">
 
@@ -469,32 +453,15 @@ A costly undertaking having an absurd or ruinous outcome.
 
   </div>
 
-  <!-- BLACK TRANSITION -->
+  <!-- SOFT BLACK ENDING -->
 
   <div class="page-end"></div>
 
-  <!-- LIGHT TRAIL FINALE -->
-
-  <section class="light-finale" aria-label="Light trail animation">
-
-    <img
-      class="finale-art"
-      data-src="./assets/images/light-trails-02-05-combined.gif"
-      alt="Abstract monochrome light trails">
-
-    <button class="finale-toggle" type="button">
-      Play animation
-    </button>
-
-  </section>
-
-  <!-- PROJECTS ANIMATION CONTROL -->
+  <!-- LIGHT TRAIL ANIMATION CONTROL -->
 
   <script>
 
     (() => {
-
-      const links = document.querySelectorAll(".trail-link");
 
       const reduced = matchMedia(
         "(prefers-reduced-motion: reduce)"
@@ -504,13 +471,27 @@ A costly undertaking having an absurd or ruinous outcome.
         "(hover: none), (pointer: coarse)"
       );
 
-      let gif = null;
+      const sources = {
+        orange: "./assets/images/light-trails.gif",
+        monochrome: "./assets/images/light-trails-02-05-combined.gif"
+      };
 
-      /* Download the animation once. */
+      const blobs = new Map();
+      const pending = new Map();
 
-      if (!reduced.matches) {
+      function loadTrail(key) {
 
-        fetch("./assets/images/light-trails.gif")
+        if (reduced.matches) return Promise.resolve(null);
+
+        if (blobs.has(key)) {
+          return Promise.resolve(blobs.get(key));
+        }
+
+        if (pending.has(key)) {
+          return pending.get(key);
+        }
+
+        const request = fetch(sources[key])
 
           .then(response => {
 
@@ -523,50 +504,63 @@ A costly undertaking having an absurd or ruinous outcome.
           })
 
           .then(blob => {
-            gif = blob;
+
+            blobs.set(key, blob);
+            return blob;
+
           })
 
-          .catch(() => {});
+          .catch(() => null)
+
+          .finally(() => pending.delete(key));
+
+        pending.set(key, request);
+
+        return request;
 
       }
 
-      links.forEach(link => {
+      /* PRELOAD BOTH ANIMATIONS */
+
+      if (!reduced.matches) {
+        loadTrail("orange");
+        loadTrail("monochrome");
+      }
+
+      document.querySelectorAll(".trail-link").forEach(link => {
 
         const art = link.querySelector(".trail-art");
+        const key = link.dataset.trail;
+        const isNameButton = link.tagName === "BUTTON";
 
         let url = null;
-        let cleanup = null;
+        let cleanup;
+        let autoStop;
+        let generation = 0;
         let navigating = false;
-
-        function play() {
-
-          if (reduced.matches || !gif) return false;
-
-          clearTimeout(cleanup);
-
-          if (url) URL.revokeObjectURL(url);
-
-          url = URL.createObjectURL(gif);
-
-          art.src = url;
-
-          link.classList.add("is-playing");
-
-          return true;
-
-        }
+        let manual = false;
 
         function stop() {
 
+          generation++;
+          manual = false;
+
+          clearTimeout(autoStop);
+          clearTimeout(cleanup);
+
           link.classList.remove("is-playing");
 
-          clearTimeout(cleanup);
+          if (isNameButton) {
+            link.setAttribute("aria-pressed", "false");
+          }
 
           cleanup = setTimeout(() => {
 
             art.removeAttribute("src");
 
-            if (url) URL.revokeObjectURL(url);
+            if (url) {
+              URL.revokeObjectURL(url);
+            }
 
             url = null;
 
@@ -574,29 +568,87 @@ A costly undertaking having an absurd or ruinous outcome.
 
         }
 
-        /* Desktop hover */
+        function start(blob, duration = 0) {
+
+          if (!blob || reduced.matches) return false;
+
+          clearTimeout(cleanup);
+          clearTimeout(autoStop);
+
+          if (url) {
+            URL.revokeObjectURL(url);
+          }
+
+          url = URL.createObjectURL(blob);
+
+          art.src = url;
+
+          link.classList.add("is-playing");
+
+          if (duration) {
+            autoStop = setTimeout(stop, duration);
+          }
+
+          return true;
+
+        }
+
+        function play(duration = 0) {
+
+          const id = ++generation;
+
+          if (blobs.has(key)) {
+
+            start(blobs.get(key), duration);
+
+          } else {
+
+            loadTrail(key).then(blob => {
+
+              if (id !== generation) return;
+
+              if (!start(blob, duration)) {
+                stop();
+              }
+
+            });
+
+          }
+
+        }
+
+        /* DESKTOP HOVER */
 
         link.addEventListener("pointerenter", event => {
 
-          if (event.pointerType === "mouse" && !touch.matches) {
+          if (
+            event.pointerType === "mouse" &&
+            !touch.matches &&
+            !manual
+          ) {
             play();
           }
 
         });
 
-        link.addEventListener("pointerleave", () => {
+        link.addEventListener("pointerleave", event => {
 
-          if (!navigating && !link.matches(":focus-visible")) {
+          if (
+            event.pointerType === "mouse" &&
+            !navigating &&
+            !manual &&
+            !link.matches(":focus-visible")
+          ) {
             stop();
           }
 
         });
 
-        /* Keyboard accessibility */
+        /* KEYBOARD FOCUS */
 
         link.addEventListener("focus", () => {
 
-          if (link.matches(":focus-visible")) {
+          if (link.matches(":focus-visible") && !manual) {
             play();
           }
 
@@ -604,33 +656,65 @@ A costly undertaking having an absurd or ruinous outcome.
 
         link.addEventListener("blur", () => {
 
-          if (!navigating && !link.matches(":hover")) {
+          if (
+            !navigating &&
+            !manual &&
+            !link.matches(":hover")
+          ) {
             stop();
           }
 
         });
 
-        /* Mobile animation before navigation */
+        /* TAP AND CLICK BEHAVIOR */
 
         link.addEventListener("click", event => {
 
+          /* NAME ANIMATION */
+
+          if (isNameButton) {
+
+            if (manual) {
+
+              stop();
+
+            } else if (!reduced.matches) {
+
+              manual = true;
+
+              link.setAttribute("aria-pressed", "true");
+
+              play(8040);
+
+            }
+
+            return;
+
+          }
+
+          /* MOBILE PROJECTS TRANSITION */
+
           if (
+            key !== "orange" ||
+            link.hasAttribute("aria-current") ||
             !touch.matches ||
             event.detail === 0 ||
             event.button !== 0 ||
             event.metaKey ||
             event.ctrlKey ||
             event.shiftKey ||
-            event.altKey ||
-            link.hasAttribute("aria-current")
+            event.altKey
           ) return;
 
           if (navigating) {
+
             event.preventDefault();
+
             return;
+
           }
 
-          if (!play()) return;
+          if (!start(blobs.get(key))) return;
 
           event.preventDefault();
 
@@ -644,117 +728,26 @@ A costly undertaking having an absurd or ruinous outcome.
 
         });
 
-        window.addEventListener("pageshow", event => {
+        reduced.addEventListener("change", event => {
 
-          if (event.persisted) {
-            navigating = false;
+          if (event.matches) {
             stop();
           }
 
         });
 
-      });
+        window.addEventListener("pageshow", event => {
 
-    })();
+          if (event.persisted) {
 
-  </script>
+            navigating = false;
+            stop();
 
-  <!-- MONOCHROME FINALE CONTROL -->
-
-  <script>
-
-    (() => {
-
-      const section = document.querySelector(".light-finale");
-      const art = section.querySelector(".finale-art");
-      const button = section.querySelector(".finale-toggle");
-
-      const reduced = matchMedia(
-        "(prefers-reduced-motion: reduce)"
-      );
-
-      let enabled = !reduced.matches;
-      let inView = false;
-
-      function sync() {
-
-        button.textContent = enabled
-          ? "Pause animation"
-          : "Play animation";
-
-        if (enabled && inView) {
-
-          if (!art.hasAttribute("src")) {
-            art.src = art.dataset.src;
           }
 
-          if (art.complete && art.naturalWidth) {
-            art.classList.add("is-visible");
-          }
-
-        } else {
-
-          art.classList.remove("is-visible");
-          art.removeAttribute("src");
-
-        }
-
-      }
-
-      art.addEventListener("load", () => {
-
-        if (enabled && inView) {
-          art.classList.add("is-visible");
-        }
-
-      });
-
-      art.addEventListener("error", () => {
-
-        enabled = false;
-        sync();
-
-      });
-
-      button.addEventListener("click", () => {
-
-        enabled = !enabled;
-        sync();
-
-      });
-
-      reduced.addEventListener("change", event => {
-
-        if (event.matches) {
-          enabled = false;
-          sync();
-        }
-
-      });
-
-      /* Begin animation when approaching the final section. */
-
-      if ("IntersectionObserver" in window) {
-
-        const observer = new IntersectionObserver(entries => {
-
-          inView = entries[0].isIntersecting;
-          sync();
-
-        }, {
-          rootMargin: "150px 0px"
         });
 
-        observer.observe(section);
-
-      } else {
-
-        inView = true;
-        sync();
-
-      }
-
-      sync();
+      });
 
     })();
 
