@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -39,7 +38,7 @@
       overflow: hidden;
     }
 
-    /* DESKTOP / LANDSCAPE NAVIGATION */
+    /* NAVIGATION */
 
     .bottom-bar {
       position: absolute;
@@ -73,7 +72,7 @@
       display: none;
     }
 
-    /* FOLLY DEFINITION AND IMAGE SECTION */
+    /* FOLLY DEFINITION */
 
     #projects {
       min-height: 25vh;
@@ -194,6 +193,111 @@
       background-color: black;
     }
 
+    /* ORANGE PROJECTS ANIMATION */
+
+    .trail-link {
+      isolation: isolate;
+      mix-blend-mode: screen;
+    }
+
+    .trail-label {
+      position: relative;
+      z-index: 1;
+    }
+
+    .trail-art {
+      position: absolute;
+      z-index: 0;
+      width: min(260px, 54vw);
+      height: 145px;
+      left: 50%;
+      bottom: -16px;
+      transform: translateX(-50%);
+      object-fit: cover;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.25s ease;
+
+      -webkit-mask-image:
+        radial-gradient(
+          ellipse,
+          black 30%,
+          transparent 73%
+        );
+
+      mask-image:
+        radial-gradient(
+          ellipse,
+          black 30%,
+          transparent 73%
+        );
+    }
+
+    .trail-link.is-playing .trail-art {
+      opacity: 0.9;
+    }
+
+    .mobile-row .trail-link {
+      position: relative;
+    }
+
+    /* FULL-SCREEN MONOCHROME LIGHT TRAIL FINALE */
+
+    .light-finale {
+      position: relative;
+      min-height: 100vh;
+      min-height: 100svh;
+      display: grid;
+      place-items: center;
+      background: black;
+      overflow: hidden;
+    }
+
+    .finale-art {
+      display: block;
+      width: 100%;
+      height: 100vh;
+      height: 100svh;
+      object-fit: contain;
+      opacity: 0;
+      transition: opacity 1.2s ease;
+
+      -webkit-mask-image:
+        linear-gradient(
+          to bottom,
+          transparent,
+          black 7%,
+          black 93%,
+          transparent
+        );
+
+      mask-image:
+        linear-gradient(
+          to bottom,
+          transparent,
+          black 7%,
+          black 93%,
+          transparent
+        );
+    }
+
+    .finale-art.is-visible {
+      opacity: 1;
+    }
+
+    .finale-toggle {
+      position: absolute;
+      right: 20px;
+      bottom: 20px;
+      padding: 8px 12px;
+      border: 1px solid #555;
+      border-radius: 4px;
+      background: black;
+      color: #ccc;
+      font: 0.85rem "Franklin Gothic Demi Cond", Arial, sans-serif;
+      cursor: pointer;
+    }
+
     /* MOBILE SCALING */
 
     @media (max-width: 768px) {
@@ -262,6 +366,21 @@
         font-family: "Franklin Gothic Demi Cond", Arial, sans-serif;
         pointer-events: auto;
       }
+
+      .trail-link .trail-art {
+        left: 0;
+        transform: none;
+      }
+    }
+
+    /* REDUCED MOTION */
+
+    @media (prefers-reduced-motion: reduce) {
+
+      .trail-art,
+      .finale-art {
+        transition: none;
+      }
     }
 
   </style>
@@ -272,22 +391,45 @@
   <!-- HERO IMAGE -->
 
   <div class="image-wrapper">
+
     <div class="bottom-bar">
 
       <div class="name">NATHAN TRACHIMOWICZ</div>
 
-      <a class="projects-link center-area"
-         href="./projects.html">PROJECTS</a>
+      <!-- DESKTOP PROJECTS -->
+
+      <a class="projects-link center-area trail-link"
+         href="./projects.html">
+
+        <img class="trail-art" alt="" aria-hidden="true">
+
+        <span class="trail-label">PROJECTS</span>
+
+      </a>
+
+      <!-- DESKTOP CONTACT -->
 
       <a class="contact-link desktop"
          href="mailto:ntrachim@gmail.com">CONTACT</a>
 
+      <!-- MOBILE PORTRAIT NAVIGATION -->
+
       <div class="mobile-row">
-        <a href="./projects.html">PROJECTS</a>
+
+        <a class="trail-link" href="./projects.html">
+
+          <img class="trail-art" alt="" aria-hidden="true">
+
+          <span class="trail-label">PROJECTS</span>
+
+        </a>
+
         <a href="mailto:ntrachim@gmail.com">CONTACT</a>
+
       </div>
 
     </div>
+
   </div>
 
   <!-- FOLLY DEFINITION -->
@@ -327,7 +469,296 @@ A costly undertaking having an absurd or ruinous outcome.
 
   </div>
 
+  <!-- BLACK TRANSITION -->
+
   <div class="page-end"></div>
+
+  <!-- LIGHT TRAIL FINALE -->
+
+  <section class="light-finale" aria-label="Light trail animation">
+
+    <img
+      class="finale-art"
+      data-src="./assets/images/light-trails-02-05-combined.gif"
+      alt="Abstract monochrome light trails">
+
+    <button class="finale-toggle" type="button">
+      Play animation
+    </button>
+
+  </section>
+
+  <!-- PROJECTS ANIMATION CONTROL -->
+
+  <script>
+
+    (() => {
+
+      const links = document.querySelectorAll(".trail-link");
+
+      const reduced = matchMedia(
+        "(prefers-reduced-motion: reduce)"
+      );
+
+      const touch = matchMedia(
+        "(hover: none), (pointer: coarse)"
+      );
+
+      let gif = null;
+
+      /* Download the animation once. */
+
+      if (!reduced.matches) {
+
+        fetch("./assets/images/light-trails.gif")
+
+          .then(response => {
+
+            if (!response.ok) {
+              throw new Error("GIF unavailable");
+            }
+
+            return response.blob();
+
+          })
+
+          .then(blob => {
+            gif = blob;
+          })
+
+          .catch(() => {});
+
+      }
+
+      links.forEach(link => {
+
+        const art = link.querySelector(".trail-art");
+
+        let url = null;
+        let cleanup = null;
+        let navigating = false;
+
+        function play() {
+
+          if (reduced.matches || !gif) return false;
+
+          clearTimeout(cleanup);
+
+          if (url) URL.revokeObjectURL(url);
+
+          url = URL.createObjectURL(gif);
+
+          art.src = url;
+
+          link.classList.add("is-playing");
+
+          return true;
+
+        }
+
+        function stop() {
+
+          link.classList.remove("is-playing");
+
+          clearTimeout(cleanup);
+
+          cleanup = setTimeout(() => {
+
+            art.removeAttribute("src");
+
+            if (url) URL.revokeObjectURL(url);
+
+            url = null;
+
+          }, 250);
+
+        }
+
+        /* Desktop hover */
+
+        link.addEventListener("pointerenter", event => {
+
+          if (event.pointerType === "mouse" && !touch.matches) {
+            play();
+          }
+
+        });
+
+        link.addEventListener("pointerleave", () => {
+
+          if (!navigating && !link.matches(":focus-visible")) {
+            stop();
+          }
+
+        });
+
+        /* Keyboard accessibility */
+
+        link.addEventListener("focus", () => {
+
+          if (link.matches(":focus-visible")) {
+            play();
+          }
+
+        });
+
+        link.addEventListener("blur", () => {
+
+          if (!navigating && !link.matches(":hover")) {
+            stop();
+          }
+
+        });
+
+        /* Mobile animation before navigation */
+
+        link.addEventListener("click", event => {
+
+          if (
+            !touch.matches ||
+            event.detail === 0 ||
+            event.button !== 0 ||
+            event.metaKey ||
+            event.ctrlKey ||
+            event.shiftKey ||
+            event.altKey ||
+            link.hasAttribute("aria-current")
+          ) return;
+
+          if (navigating) {
+            event.preventDefault();
+            return;
+          }
+
+          if (!play()) return;
+
+          event.preventDefault();
+
+          navigating = true;
+
+          setTimeout(() => {
+
+            location.href = link.href;
+
+          }, 1560);
+
+        });
+
+        window.addEventListener("pageshow", event => {
+
+          if (event.persisted) {
+            navigating = false;
+            stop();
+          }
+
+        });
+
+      });
+
+    })();
+
+  </script>
+
+  <!-- MONOCHROME FINALE CONTROL -->
+
+  <script>
+
+    (() => {
+
+      const section = document.querySelector(".light-finale");
+      const art = section.querySelector(".finale-art");
+      const button = section.querySelector(".finale-toggle");
+
+      const reduced = matchMedia(
+        "(prefers-reduced-motion: reduce)"
+      );
+
+      let enabled = !reduced.matches;
+      let inView = false;
+
+      function sync() {
+
+        button.textContent = enabled
+          ? "Pause animation"
+          : "Play animation";
+
+        if (enabled && inView) {
+
+          if (!art.hasAttribute("src")) {
+            art.src = art.dataset.src;
+          }
+
+          if (art.complete && art.naturalWidth) {
+            art.classList.add("is-visible");
+          }
+
+        } else {
+
+          art.classList.remove("is-visible");
+          art.removeAttribute("src");
+
+        }
+
+      }
+
+      art.addEventListener("load", () => {
+
+        if (enabled && inView) {
+          art.classList.add("is-visible");
+        }
+
+      });
+
+      art.addEventListener("error", () => {
+
+        enabled = false;
+        sync();
+
+      });
+
+      button.addEventListener("click", () => {
+
+        enabled = !enabled;
+        sync();
+
+      });
+
+      reduced.addEventListener("change", event => {
+
+        if (event.matches) {
+          enabled = false;
+          sync();
+        }
+
+      });
+
+      /* Begin animation when approaching the final section. */
+
+      if ("IntersectionObserver" in window) {
+
+        const observer = new IntersectionObserver(entries => {
+
+          inView = entries[0].isIntersecting;
+          sync();
+
+        }, {
+          rootMargin: "150px 0px"
+        });
+
+        observer.observe(section);
+
+      } else {
+
+        inView = true;
+        sync();
+
+      }
+
+      sync();
+
+    })();
+
+  </script>
 
 </body>
 </html>
