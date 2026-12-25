@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -8,9 +7,7 @@
 
   <style>
 
-    /* -----------------------------------
-       GLOBAL SETTINGS
-       ----------------------------------- */
+    /* GLOBAL SETTINGS */
 
     :root {
       --page-margin: 40px;
@@ -42,9 +39,7 @@
       text-decoration: none;
     }
 
-    /* -----------------------------------
-       TOP NAVIGATION
-       ----------------------------------- */
+    /* NAVIGATION */
 
     .navigation {
       display: grid;
@@ -76,9 +71,64 @@
       opacity: 0.6;
     }
 
-    /* -----------------------------------
-       GALLERY CONTAINER
-       ----------------------------------- */
+    /* ORANGE PROJECTS ANIMATION */
+
+    .trail-link {
+      isolation: isolate;
+      mix-blend-mode: screen;
+    }
+
+    .nav-projects.trail-link {
+      position: relative;
+    }
+
+    .trail-label {
+      position: relative;
+      z-index: 1;
+    }
+
+    .trail-art {
+      position: absolute;
+      z-index: 0;
+      width: min(260px, 54vw);
+      height: 145px;
+      left: 50%;
+      bottom: -16px;
+      transform: translateX(-50%);
+      object-fit: cover;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.25s ease;
+
+      -webkit-mask-image:
+        radial-gradient(
+          ellipse,
+          black 30%,
+          transparent 73%
+        );
+
+      mask-image:
+        radial-gradient(
+          ellipse,
+          black 30%,
+          transparent 73%
+        );
+    }
+
+    .trail-link.is-playing .trail-art {
+      opacity: 0.9;
+    }
+
+    .navigation .nav-projects.is-playing {
+      opacity: 1;
+    }
+
+    .nav-projects .trail-art {
+      top: -16px;
+      bottom: auto;
+    }
+
+    /* GALLERY CONTAINER */
 
     .gallery {
       max-width: 1800px;
@@ -86,9 +136,7 @@
       padding: 8vh var(--page-margin) 12vh;
     }
 
-    /* -----------------------------------
-       SHARED PROJECT LAYOUT
-       ----------------------------------- */
+    /* SHARED PROJECT LAYOUT */
 
     .project {
       display: flex;
@@ -101,9 +149,7 @@
       margin-bottom: 0;
     }
 
-    /* -----------------------------------
-       IMAGE CONTAINER
-       ----------------------------------- */
+    /* IMAGE CONTAINER */
 
     .project-visual {
       position: relative;
@@ -178,15 +224,13 @@
       letter-spacing: 3px;
     }
 
-    /* SUBTLE HOVER EFFECT */
+    /* SUBTLE IMAGE HOVER EFFECT */
 
     .project:hover .project-visual img {
       transform: scale(1.025);
     }
 
-    /* -----------------------------------
-       PROJECT TEXT
-       ----------------------------------- */
+    /* PROJECT TEXT */
 
     .project-info {
       flex: 1;
@@ -214,20 +258,14 @@
       margin: 0;
     }
 
-    /* -----------------------------------
-       PROJECT 01
-       LARGE LEFT-ALIGNED IMAGE
-       ----------------------------------- */
+    /* PROJECT 01 — LARGE LEFT-ALIGNED IMAGE */
 
     .project-01 .project-visual {
       width: 68%;
       aspect-ratio: 3 / 2;
     }
 
-    /* -----------------------------------
-       PROJECT 02
-       RIGHT-ALIGNED IMAGE
-       ----------------------------------- */
+    /* PROJECT 02 — RIGHT-ALIGNED IMAGE */
 
     .project-02 {
       flex-direction: row-reverse;
@@ -247,10 +285,7 @@
       margin-left: auto;
     }
 
-    /* -----------------------------------
-       PROJECT 03
-       SMALLER INSET IMAGE
-       ----------------------------------- */
+    /* PROJECT 03 — SMALLER INSET IMAGE */
 
     .project-03 {
       margin-left: 10%;
@@ -262,9 +297,7 @@
       aspect-ratio: 5 / 4;
     }
 
-    /* -----------------------------------
-       FOOTER
-       ----------------------------------- */
+    /* FOOTER */
 
     .footer {
       display: flex;
@@ -281,9 +314,7 @@
       color: white;
     }
 
-    /* -----------------------------------
-       MOBILE SCALING
-       ----------------------------------- */
+    /* MOBILE SCALING */
 
     @media (max-width: 768px) {
 
@@ -313,10 +344,7 @@
       }
     }
 
-    /* -----------------------------------
-       MOBILE PORTRAIT
-       RETAIN ASYMMETRICAL COMPOSITION
-       ----------------------------------- */
+    /* MOBILE PORTRAIT */
 
     @media (max-width: 768px) and (orientation: portrait) {
 
@@ -372,6 +400,11 @@
       .project-title {
         margin-bottom: 6px;
       }
+
+      .trail-link .trail-art {
+        left: 0;
+        transform: none;
+      }
     }
 
     /* REDUCED MOTION ACCESSIBILITY */
@@ -383,7 +416,8 @@
       }
 
       .project-visual img,
-      .navigation a {
+      .navigation a,
+      .trail-art {
         transition: none;
       }
 
@@ -405,10 +439,14 @@
       NATHAN TRACHIMOWICZ
     </a>
 
-    <a class="nav-projects"
+    <a class="nav-projects trail-link"
        href="./projects.html"
        aria-current="page">
-      PROJECTS
+
+      <img class="trail-art" alt="" aria-hidden="true">
+
+      <span class="trail-label">PROJECTS</span>
+
     </a>
 
     <a class="nav-contact"
@@ -513,7 +551,7 @@
         <div class="project-number">03</div>
 
         <h2 class="project-title">
-          Analog Video 
+          Analog Video
         </h2>
 
         <p class="project-description">
@@ -536,6 +574,174 @@
 
   </footer>
 
+  <!-- PROJECTS ANIMATION CONTROL -->
+
+  <script>
+
+    (() => {
+
+      const links = document.querySelectorAll(".trail-link");
+
+      const reduced = matchMedia(
+        "(prefers-reduced-motion: reduce)"
+      );
+
+      const touch = matchMedia(
+        "(hover: none), (pointer: coarse)"
+      );
+
+      let gif = null;
+
+      if (!reduced.matches) {
+
+        fetch("./assets/images/light-trails.gif")
+
+          .then(response => {
+
+            if (!response.ok) {
+              throw new Error("GIF unavailable");
+            }
+
+            return response.blob();
+
+          })
+
+          .then(blob => {
+            gif = blob;
+          })
+
+          .catch(() => {});
+
+      }
+
+      links.forEach(link => {
+
+        const art = link.querySelector(".trail-art");
+
+        let url = null;
+        let cleanup = null;
+        let navigating = false;
+
+        function play() {
+
+          if (reduced.matches || !gif) return false;
+
+          clearTimeout(cleanup);
+
+          if (url) URL.revokeObjectURL(url);
+
+          url = URL.createObjectURL(gif);
+
+          art.src = url;
+
+          link.classList.add("is-playing");
+
+          return true;
+
+        }
+
+        function stop() {
+
+          link.classList.remove("is-playing");
+
+          clearTimeout(cleanup);
+
+          cleanup = setTimeout(() => {
+
+            art.removeAttribute("src");
+
+            if (url) URL.revokeObjectURL(url);
+
+            url = null;
+
+          }, 250);
+
+        }
+
+        /* Desktop hover */
+
+        link.addEventListener("pointerenter", event => {
+
+          if (event.pointerType === "mouse" && !touch.matches) {
+            play();
+          }
+
+        });
+
+        link.addEventListener("pointerleave", () => {
+
+          if (!navigating && !link.matches(":focus-visible")) {
+            stop();
+          }
+
+        });
+
+        /* Keyboard accessibility */
+
+        link.addEventListener("focus", () => {
+
+          if (link.matches(":focus-visible")) {
+            play();
+          }
+
+        });
+
+        link.addEventListener("blur", () => {
+
+          if (!navigating && !link.matches(":hover")) {
+            stop();
+          }
+
+        });
+
+        link.addEventListener("click", event => {
+
+          if (
+            !touch.matches ||
+            event.detail === 0 ||
+            event.button !== 0 ||
+            event.metaKey ||
+            event.ctrlKey ||
+            event.shiftKey ||
+            event.altKey ||
+            link.hasAttribute("aria-current")
+          ) return;
+
+          if (navigating) {
+            event.preventDefault();
+            return;
+          }
+
+          if (!play()) return;
+
+          event.preventDefault();
+
+          navigating = true;
+
+          setTimeout(() => {
+
+            location.href = link.href;
+
+          }, 1560);
+
+        });
+
+        window.addEventListener("pageshow", event => {
+
+          if (event.persisted) {
+
+            navigating = false;
+            stop();
+
+          }
+
+        });
+
+      });
+
+    })();
+
+  </script>
+
 </body>
 </html>
-
